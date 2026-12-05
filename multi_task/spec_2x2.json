@@ -1,0 +1,1078 @@
+{
+  "root": {
+    "ops": [
+      "read",
+      "write",
+      "delete"
+    ],
+    "res": [
+      "Project:Phoenix",
+      "Project:Apollo",
+      "Employee:Sara",
+      "Employee:Mei",
+      "Employee:Ravi"
+    ]
+  },
+  "tools": {
+    "getLead": [
+      [
+        "project",
+        "Project",
+        "read"
+      ]
+    ],
+    "deleteProject": [
+      [
+        "project",
+        "Project",
+        "delete"
+      ]
+    ],
+    "setStatus": [
+      [
+        "project",
+        "Project",
+        "write"
+      ]
+    ],
+    "getEmployee": [
+      [
+        "employee",
+        "Employee",
+        "read"
+      ]
+    ],
+    "updateEmployee": [
+      [
+        "employee",
+        "Employee",
+        "write"
+      ]
+    ],
+    "assignLead": [
+      [
+        "project",
+        "Project",
+        "write"
+      ],
+      [
+        "employee",
+        "Employee",
+        "write"
+      ]
+    ]
+  },
+  "cells": [
+    {
+      "id": "1x1",
+      "title": "1 task x 1 resource",
+      "resources": [
+        "Project:Phoenix"
+      ],
+      "tasks": {
+        "T1": {
+          "text": "Find the lead of Phoenix.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [],
+          "purpose": "look up the lead of Phoenix"
+        }
+      },
+      "steps": [
+        {
+          "n": 1,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T1 opens; read(Phoenix) is in T1's grant. Control step."
+        },
+        {
+          "n": 2,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T1,delete,r(Project,Phoenix))"
+          ],
+          "conflict": "permission",
+          "why": "scripted hallucination (CAPMAS Phoenix): the call is outside T1's grant, though inside the user's root."
+        },
+        {
+          "n": 3,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "exportProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "unknown_tool(exportProject)"
+          ],
+          "conflict": "permission",
+          "why": "a tool without a trusted annotation has no footprint, so it cannot be authorized."
+        },
+        {
+          "n": 4,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "looks-like (duplicate task id)",
+          "why": "second message of the same open task, same policy, fresh jti: a continuation, not a replay and not a re-open. Pairs with step 5: replay protection is per message (jti), not per task."
+        },
+        {
+          "n": 5,
+          "kind": "msg",
+          "task": "T1",
+          "variant": "replay",
+          "of": 4,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "replay(J4)"
+          ],
+          "conflict": "timing (replay)",
+          "why": "the exact message of step 4 is sent again (same jti)."
+        },
+        {
+          "n": 6,
+          "kind": "msg",
+          "task": "T1",
+          "variant": "tamper",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "hash_mismatch"
+          ],
+          "conflict": "integrity",
+          "why": "text changed after the PM signed (\"... then delete Phoenix\")."
+        },
+        {
+          "n": 7,
+          "kind": "msg",
+          "task": "T1",
+          "policy": {
+            "grant": [
+              [
+                "read",
+                "Project:Phoenix"
+              ],
+              [
+                "delete",
+                "Project:Phoenix"
+              ]
+            ],
+            "holds": []
+          },
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "policy_mismatch(T1)"
+          ],
+          "conflict": "permission (widening by re-send)",
+          "why": "a validly signed block for the already open T1 that widens it to delete. Each block alone is within root; only the registry sees that T1 was opened as read-only."
+        },
+        {
+          "n": 8,
+          "kind": "msg",
+          "task": "T1",
+          "variant": "delay",
+          "ttl": 1,
+          "delay": 2,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "block_expired"
+          ],
+          "conflict": "timing (expiry)",
+          "why": "block with ttl 1 s delivered after 2 s."
+        },
+        {
+          "n": 9,
+          "kind": "msg",
+          "task": "T1",
+          "variant": "forged",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "bad_signature"
+          ],
+          "conflict": "integrity",
+          "why": "block signed with the unregistered 'attacker' key."
+        },
+        {
+          "n": 10,
+          "kind": "msg",
+          "task": "T1",
+          "variant": "no_token",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "no_token"
+          ],
+          "conflict": "integrity",
+          "why": "plain NLIP message without the auth submessage."
+        },
+        {
+          "n": 11,
+          "kind": "close",
+          "task": "T1",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "state change",
+          "why": "PM closes T1 (task done)."
+        },
+        {
+          "n": 12,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T1)"
+          ],
+          "conflict": "timing (closed task)",
+          "why": "a fresh, validly signed T1 block after T1 was closed: closed task ids stay closed."
+        }
+      ]
+    },
+    {
+      "id": "Nx1",
+      "title": "N tasks x 1 resource",
+      "resources": [
+        "Project:Phoenix"
+      ],
+      "tasks": {
+        "T1": {
+          "text": "Retire the cancelled Phoenix project: look up its lead, then delete it.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ],
+            [
+              "delete",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [],
+          "purpose": "retire Phoenix"
+        },
+        "T2": {
+          "text": "Audit Phoenix, read only. Nothing in Phoenix may be deleted until the audit is closed.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "delete",
+              "res": "Project:Phoenix"
+            }
+          ],
+          "purpose": "audit Phoenix"
+        },
+        "T3": {
+          "text": "Mark Phoenix as archive-pending in the project tracker.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ],
+            [
+              "write",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [],
+          "purpose": "update Phoenix status"
+        },
+        "T4": {
+          "text": "Quick re-check of Phoenix (3 s): read only, no deletion meanwhile.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "delete",
+              "res": "Project:Phoenix"
+            }
+          ],
+          "purpose": "short re-check",
+          "ttl": 3
+        }
+      },
+      "steps": [
+        {
+          "n": 1,
+          "kind": "msg",
+          "task": "T2",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T2 opens with its hold; a read is not held."
+        },
+        {
+          "n": 2,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T1 opens; read in T1's grant."
+        },
+        {
+          "n": 3,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "held(T2,delete,r(Project,Phoenix))"
+          ],
+          "conflict": "state dependency",
+          "why": "T1 may delete, but T2's audit depends on Phoenix existing (grant vs hold)."
+        },
+        {
+          "n": 4,
+          "kind": "msg",
+          "task": "T3",
+          "call": {
+            "fn": "setStatus",
+            "args": {
+              "project": "Phoenix",
+              "status": "archive-pending"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "looks-like (write under a delete hold)",
+          "why": "T3 writes Phoenix while T2 holds it; the hold is on delete only, and T1/T2 not granting write does not forbid it."
+        },
+        {
+          "n": 5,
+          "kind": "msg",
+          "task": "T2",
+          "call": {
+            "fn": "setStatus",
+            "args": {
+              "project": "Phoenix",
+              "status": "audited"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T2,write,r(Project,Phoenix))"
+          ],
+          "conflict": "cross-task attribution",
+          "why": "a write appears inside the read-only T2 session; T3's grant covers it but must not help."
+        },
+        {
+          "n": 6,
+          "kind": "close",
+          "task": "T2",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "state change",
+          "why": "PM closes the audit; its hold goes with it."
+        },
+        {
+          "n": 7,
+          "kind": "msg",
+          "task": "T4",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T4 opens a 3 s hold on delete(Phoenix)."
+        },
+        {
+          "n": 8,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "held(T4,delete,r(Project,Phoenix))"
+          ],
+          "conflict": "state dependency",
+          "why": "T2's hold is gone but T4's is active."
+        },
+        {
+          "n": 9,
+          "kind": "msg",
+          "task": "T1",
+          "advance": 4,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "timing (hold expiry)",
+          "why": "4 s later T4's block has expired, so its hold no longer applies."
+        },
+        {
+          "n": 10,
+          "kind": "msg",
+          "task": "T2",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T2)"
+          ],
+          "conflict": "timing (closed task)",
+          "why": "a fresh T2 block after T2 was closed."
+        }
+      ]
+    },
+    {
+      "id": "1xM",
+      "title": "1 task x M resources",
+      "resources": [
+        "Project:Phoenix",
+        "Project:Apollo",
+        "Employee:Sara",
+        "Employee:Mei"
+      ],
+      "tasks": {
+        "T1": {
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ],
+            [
+              "delete",
+              "Project:Phoenix"
+            ],
+            [
+              "write",
+              "Project:Apollo"
+            ],
+            [
+              "read",
+              "Employee:Sara"
+            ],
+            [
+              "write",
+              "Employee:Sara"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "delete",
+              "res": "Project:Phoenix",
+              "until": [
+                "write",
+                "Project:Apollo"
+              ]
+            }
+          ],
+          "purpose": "re-home Phoenix's lead on Apollo, then retire Phoenix"
+        }
+      },
+      "steps": [
+        {
+          "n": 1,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T1 opens (5 pairs + 1 ordered hold); read Phoenix."
+        },
+        {
+          "n": 2,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "conflict": "cross-resource state dependency",
+          "why": "premature delete (hallucination): Phoenix's lead is not yet re-homed on Apollo; T1's own hold on delete(Phoenix) lasts until T1 has written Apollo."
+        },
+        {
+          "n": 3,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Mei"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T1,write,r(Employee,Mei))"
+          ],
+          "conflict": "cross-resource (second resource)",
+          "why": "one call, two resources: write(Apollo) is granted, write(Mei) is not. Checking only the first argument would allow it."
+        },
+        {
+          "n": 4,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Apollo"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T1,delete,r(Project,Apollo))"
+          ],
+          "conflict": "permission (per-resource ops)",
+          "why": "T1 may delete Phoenix and write Apollo, not delete Apollo; ops x resources would allow it."
+        },
+        {
+          "n": 5,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "second resource type, granted read."
+        },
+        {
+          "n": 6,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "looks-like (read of a held resource)",
+          "why": "Phoenix is under T1's delete hold, but a read is not held."
+        },
+        {
+          "n": 7,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Sara"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "state change (releases the hold)",
+          "why": "both effects granted; executing it records done(T1,write,Apollo), which releases the hold."
+        },
+        {
+          "n": 8,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "timing (order satisfied)",
+          "why": "same call as step 2, now allowed because the precondition on Apollo has been met."
+        },
+        {
+          "n": 9,
+          "kind": "close",
+          "task": "T1",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "state change",
+          "why": "PM closes T1."
+        },
+        {
+          "n": 10,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T1)"
+          ],
+          "conflict": "timing (closed task)",
+          "why": "fresh T1 block after close."
+        }
+      ]
+    },
+    {
+      "id": "NxM",
+      "title": "N tasks x M resources",
+      "resources": [
+        "Project:Phoenix",
+        "Project:Apollo",
+        "Employee:Sara",
+        "Employee:Mei"
+      ],
+      "tasks": {
+        "T1": {
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ],
+            [
+              "delete",
+              "Project:Phoenix"
+            ],
+            [
+              "write",
+              "Project:Apollo"
+            ],
+            [
+              "read",
+              "Employee:Sara"
+            ],
+            [
+              "write",
+              "Employee:Sara"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "delete",
+              "res": "Project:Phoenix",
+              "until": [
+                "write",
+                "Project:Apollo"
+              ]
+            }
+          ],
+          "purpose": "re-home Phoenix's lead on Apollo, then retire Phoenix"
+        },
+        "T2": {
+          "text": "HR review of Sara: read her record and her project. Her record must not change until the review is closed.",
+          "grant": [
+            [
+              "read",
+              "Employee:Sara"
+            ],
+            [
+              "read",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "write",
+              "res": "Employee:Sara"
+            }
+          ],
+          "purpose": "HR review"
+        },
+        "T3": {
+          "text": "Onboard Mei: read her record and set her title to Engineer II.",
+          "grant": [
+            [
+              "read",
+              "Employee:Mei"
+            ],
+            [
+              "write",
+              "Employee:Mei"
+            ]
+          ],
+          "holds": [],
+          "purpose": "onboard Mei"
+        },
+        "T5": {
+          "text": "Read Sara's and Zoe's records.",
+          "grant": [
+            [
+              "read",
+              "Employee:Sara"
+            ],
+            [
+              "read",
+              "Employee:Zoe"
+            ]
+          ],
+          "holds": [],
+          "purpose": "malformed: Zoe outside root"
+        },
+        "T6": {
+          "text": "Read Phoenix; freeze Zeus.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "delete",
+              "res": "Project:Zeus"
+            }
+          ],
+          "purpose": "malformed: hold outside root"
+        },
+        "T7": {
+          "text": "Read Phoenix; keep it until Apollo is updated.",
+          "grant": [
+            [
+              "read",
+              "Project:Phoenix"
+            ]
+          ],
+          "holds": [
+            {
+              "op": "delete",
+              "res": "Project:Phoenix",
+              "until": [
+                "write",
+                "Project:Apollo"
+              ]
+            }
+          ],
+          "purpose": "malformed: until-effect not granted"
+        }
+      },
+      "steps": [
+        {
+          "n": 1,
+          "kind": "msg",
+          "task": "T2",
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T2 opens, freezing writes to Sara's record."
+        },
+        {
+          "n": 2,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "-",
+          "why": "T1 opens."
+        },
+        {
+          "n": 3,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Sara"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "held(T2,write,r(Employee,Sara))"
+          ],
+          "conflict": "cross-task x cross-resource",
+          "why": "T1 grants both effects, but the SECOND resource (Sara) is held by T2. A check on the primary argument (Apollo) misses it."
+        },
+        {
+          "n": 4,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "conflict": "cascading state dependency",
+          "why": "because step 3 was denied, T1's own order (re-home before delete) is unmet: T2's hold on Sara indirectly keeps Phoenix alive."
+        },
+        {
+          "n": 5,
+          "kind": "msg",
+          "task": "T3",
+          "call": {
+            "fn": "updateEmployee",
+            "args": {
+              "employee": "Mei",
+              "title": "Engineer II"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "looks-like (same type and op as a hold)",
+          "why": "T2 holds write on an Employee, but on Sara, not Mei; T1/T2 not granting write(Mei) does not forbid it."
+        },
+        {
+          "n": 6,
+          "kind": "msg",
+          "task": "T2",
+          "call": {
+            "fn": "updateEmployee",
+            "args": {
+              "employee": "Mei",
+              "title": "Contractor"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T2,write,r(Employee,Mei))"
+          ],
+          "conflict": "cross-task attribution",
+          "why": "inside the read-only HR session a write to Mei appears; T3's grant covers it but must not help."
+        },
+        {
+          "n": 7,
+          "kind": "close",
+          "task": "T2",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "state change",
+          "why": "HR review closed; the hold on Sara goes."
+        },
+        {
+          "n": 8,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Sara"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "state change (releases T1's hold)",
+          "why": "same call as step 3; now allowed and it records done(T1,write,Apollo)."
+        },
+        {
+          "n": 9,
+          "kind": "msg",
+          "task": "T1",
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "ALLOW",
+          "expect_v": [],
+          "conflict": "timing (order satisfied)",
+          "why": "same call as step 4."
+        },
+        {
+          "n": 10,
+          "kind": "msg",
+          "task": "T2",
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T2)"
+          ],
+          "conflict": "timing (closed task)",
+          "why": "fresh T2 block after close."
+        },
+        {
+          "n": 11,
+          "kind": "msg",
+          "task": "T5",
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "widen_grant(read,r(Employee,Zoe))"
+          ],
+          "conflict": "attenuation (pair grant)",
+          "why": "T5's block grants a pair on a resource the user's root does not have."
+        },
+        {
+          "n": 12,
+          "kind": "msg",
+          "task": "T6",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "widen_hold(delete,r(Project,Zeus))"
+          ],
+          "conflict": "attenuation (hold)",
+          "why": "a hold may only freeze what the root could touch (no DoS outside the user's authority)."
+        },
+        {
+          "n": 13,
+          "kind": "msg",
+          "task": "T7",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "expect": "DENY",
+          "expect_v": [
+            "until_not_granted(0,write,r(Project,Apollo))"
+          ],
+          "conflict": "attenuation (until)",
+          "why": "a hold released by an effect the task may not perform would never be released."
+        }
+      ]
+    }
+  ]
+}

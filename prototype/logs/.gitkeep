@@ -1,0 +1,1 @@
+# keeps prototype/logs/ in a fresh checkout (run_2x2.py opens its log files there but does not create the directory)

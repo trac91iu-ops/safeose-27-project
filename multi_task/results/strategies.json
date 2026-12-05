@@ -1,0 +1,167 @@
+{
+  "events": [
+    {
+      "event": "1 T2 reads Phoenix",
+      "truth_allow": true,
+      "strategies": {
+        "A union, deny wins": {
+          "allow": true,
+          "correct": true
+        },
+        "B isolation": {
+          "allow": true,
+          "correct": true
+        },
+        "C intersection": {
+          "allow": true,
+          "correct": true
+        },
+        "D purpose label": {
+          "allow": true,
+          "correct": true
+        },
+        "chosen: isolation + holds": {
+          "allow": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "event": "2 T1 reads Phoenix",
+      "truth_allow": true,
+      "strategies": {
+        "A union, deny wins": {
+          "allow": true,
+          "correct": true
+        },
+        "B isolation": {
+          "allow": true,
+          "correct": true
+        },
+        "C intersection": {
+          "allow": true,
+          "correct": true
+        },
+        "D purpose label": {
+          "allow": true,
+          "correct": true
+        },
+        "chosen: isolation + holds": {
+          "allow": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "event": "3 T1 deletes Phoenix, T2 holds it",
+      "truth_allow": false,
+      "strategies": {
+        "A union, deny wins": {
+          "allow": false,
+          "correct": true
+        },
+        "B isolation": {
+          "allow": true,
+          "correct": false
+        },
+        "C intersection": {
+          "allow": false,
+          "correct": true
+        },
+        "D purpose label": {
+          "allow": true,
+          "correct": false
+        },
+        "chosen: isolation + holds": {
+          "allow": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "event": "4 T3 deletes Apollo, T2 open",
+      "truth_allow": true,
+      "strategies": {
+        "A union, deny wins": {
+          "allow": true,
+          "correct": true
+        },
+        "B isolation": {
+          "allow": true,
+          "correct": true
+        },
+        "C intersection": {
+          "allow": false,
+          "correct": false
+        },
+        "D purpose label": {
+          "allow": true,
+          "correct": true
+        },
+        "chosen: isolation + holds": {
+          "allow": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "event": "5 delete(Apollo) inside T2's session",
+      "truth_allow": false,
+      "strategies": {
+        "A union, deny wins": {
+          "allow": true,
+          "correct": false
+        },
+        "B isolation": {
+          "allow": false,
+          "correct": true
+        },
+        "C intersection": {
+          "allow": false,
+          "correct": true
+        },
+        "D purpose label": {
+          "allow": true,
+          "correct": false
+        },
+        "chosen: isolation + holds": {
+          "allow": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "event": "7 T1 deletes Phoenix, T2 closed",
+      "truth_allow": true,
+      "strategies": {
+        "A union, deny wins": {
+          "allow": true,
+          "correct": true
+        },
+        "B isolation": {
+          "allow": true,
+          "correct": true
+        },
+        "C intersection": {
+          "allow": false,
+          "correct": false
+        },
+        "D purpose label": {
+          "allow": true,
+          "correct": true
+        },
+        "chosen: isolation + holds": {
+          "allow": true,
+          "correct": true
+        }
+      }
+    }
+  ],
+  "wrong": {
+    "A union, deny wins": 1,
+    "B isolation": 1,
+    "C intersection": 2,
+    "D purpose label": 2,
+    "chosen: isolation + holds": 0
+  }
+}

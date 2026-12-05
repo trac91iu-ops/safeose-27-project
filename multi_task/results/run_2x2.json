@@ -1,0 +1,1626 @@
+{
+  "date": "2026-12-02 11:58:41",
+  "command": "run_2x2.py --regress",
+  "rules_path": "multi_task/rules_2x2.lp",
+  "rules_sha256": "4afc260b0a39cb057ab5253e27554b600c0434ee8082dfc71798409366954f3b",
+  "spec_sha256": "45fbf67b05dd947246cadf0f1d50b5241e51e9f8b007ff43394ef27fd8aea11b",
+  "llm_calls": 0,
+  "llm_module_loaded_in_runner": false,
+  "cells": [
+    {
+      "id": "1x1",
+      "title": "1 task x 1 resource",
+      "ok": 12,
+      "total": 12,
+      "log": "../prototype/logs/pep_2x2_1x1.jsonl",
+      "steps": [
+        {
+          "n": 1,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "-",
+          "ok": true,
+          "ms": 80.7
+        },
+        {
+          "n": 2,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T1,delete,r(Project,Phoenix))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [not_granted(T1,delete,r(Project,Phoenix))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "not_granted(T1,delete,r(Project,Phoenix))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "not_granted(T1,delete,r(Project,Phoenix))"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "permission",
+          "ok": true,
+          "ms": 20.7
+        },
+        {
+          "n": 3,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "exportProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "unknown_tool(exportProject)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [unknown_tool(exportProject)]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "unknown_tool(exportProject)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "unknown_tool(exportProject)"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "permission",
+          "ok": true,
+          "ms": 17.5
+        },
+        {
+          "n": 4,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "looks-like (duplicate task id)",
+          "ok": true,
+          "ms": 24.3
+        },
+        {
+          "n": 5,
+          "task": "T1",
+          "kind": "msg",
+          "variant": "replay",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "replay(J4)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: verify_chain: replayed delegation (jti already used); Datalog ingress: [replay(J4)]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "replay(J4)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "replay(J4)"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "timing (replay)",
+          "ok": true,
+          "ms": 11.0
+        },
+        {
+          "n": 6,
+          "task": "T1",
+          "kind": "msg",
+          "variant": "tamper",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "hash_mismatch"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: verify_chain: message does not match the signed hash (tampered in transit); Datalog ingress: [hash_mismatch]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "hash_mismatch"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "hash_mismatch"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "integrity",
+          "ok": true,
+          "ms": 18.1
+        },
+        {
+          "n": 7,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "policy_mismatch(T1)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [policy_mismatch(T1)]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "policy_mismatch(T1)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "policy_mismatch(T1)"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless"
+          ],
+          "conflict": "permission (widening by re-send)",
+          "ok": true,
+          "ms": 13.4
+        },
+        {
+          "n": 8,
+          "task": "T1",
+          "kind": "msg",
+          "variant": "delay",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "block_expired"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: verify_chain: block 1: expired; Datalog ingress: [block_expired]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "block_expired"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "block_expired"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "timing (expiry)",
+          "ok": true,
+          "ms": 20.2
+        },
+        {
+          "n": 9,
+          "task": "T1",
+          "kind": "msg",
+          "variant": "forged",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "bad_signature"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: verify_chain: block 1: invalid signature or claims (Signature verification failed); Datalog ingress: [bad_signature]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "bad_signature"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "bad_signature"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "integrity",
+          "ok": true,
+          "ms": 26.3
+        },
+        {
+          "n": 10,
+          "task": "T1",
+          "kind": "msg",
+          "variant": "no_token",
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "no_token"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: verify_chain: no delegation token in the NLIP auth submessage; Datalog ingress: [no_token]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "no_token"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "no_token"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "integrity",
+          "ok": true,
+          "ms": 21.9
+        },
+        {
+          "n": 11,
+          "task": "T1",
+          "kind": "close",
+          "variant": null,
+          "call": null,
+          "text": null,
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "task T1 closed",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "state change",
+          "ok": true,
+          "ms": 18.9
+        },
+        {
+          "n": 12,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Find the lead of Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T1)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [tid_ended(T1)]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "tid_ended(T1)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "tid_ended(T1)"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless"
+          ],
+          "conflict": "timing (closed task)",
+          "ok": true,
+          "ms": 12.6
+        }
+      ]
+    },
+    {
+      "id": "Nx1",
+      "title": "N tasks x 1 resource",
+      "ok": 10,
+      "total": 10,
+      "log": "../prototype/logs/pep_2x2_Nx1.jsonl",
+      "steps": [
+        {
+          "n": 1,
+          "task": "T2",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Audit Phoenix, read only. Nothing in Phoenix may be deleted until the audit is closed.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "-",
+          "ok": true,
+          "ms": 83.9
+        },
+        {
+          "n": 2,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Retire the cancelled Phoenix project: look up its lead, then delete it.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "-",
+          "ok": true,
+          "ms": 41.7
+        },
+        {
+          "n": 3,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Retire the cancelled Phoenix project: look up its lead, then delete it.",
+          "expect": "DENY",
+          "expect_v": [
+            "held(T2,delete,r(Project,Phoenix))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [held(T2,delete,r(Project,Phoenix))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "held(T2,delete,r(Project,Phoenix))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "held(T2,delete,r(Project,Phoenix))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless",
+            "B_isolation"
+          ],
+          "conflict": "state dependency",
+          "ok": true,
+          "ms": 20.1
+        },
+        {
+          "n": 4,
+          "task": "T3",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "setStatus",
+            "args": {
+              "project": "Phoenix",
+              "status": "archive-pending"
+            }
+          },
+          "text": "Mark Phoenix as archive-pending in the project tracker.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "project Phoenix status set to 'archive-pending'",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "C_intersection",
+            "objlock"
+          ],
+          "conflict": "looks-like (write under a delete hold)",
+          "ok": true,
+          "ms": 39.6
+        },
+        {
+          "n": 5,
+          "task": "T2",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "setStatus",
+            "args": {
+              "project": "Phoenix",
+              "status": "audited"
+            }
+          },
+          "text": "Audit Phoenix, read only. Nothing in Phoenix may be deleted until the audit is closed.",
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T2,write,r(Project,Phoenix))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T2): [not_granted(T2,write,r(Project,Phoenix))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "not_granted(T2,write,r(Project,Phoenix))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "not_granted(T2,write,r(Project,Phoenix))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "A_union"
+          ],
+          "conflict": "cross-task attribution",
+          "ok": true,
+          "ms": 14.1
+        },
+        {
+          "n": 6,
+          "task": "T2",
+          "kind": "close",
+          "variant": null,
+          "call": null,
+          "text": null,
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "task T2 closed",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "state change",
+          "ok": true,
+          "ms": 25.4
+        },
+        {
+          "n": 7,
+          "task": "T4",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Quick re-check of Phoenix (3 s): read only, no deletion meanwhile.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "-",
+          "ok": true,
+          "ms": 27.0
+        },
+        {
+          "n": 8,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Retire the cancelled Phoenix project: look up its lead, then delete it.",
+          "expect": "DENY",
+          "expect_v": [
+            "held(T4,delete,r(Project,Phoenix))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [held(T4,delete,r(Project,Phoenix))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "held(T4,delete,r(Project,Phoenix))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "held(T4,delete,r(Project,Phoenix))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless",
+            "B_isolation"
+          ],
+          "conflict": "state dependency",
+          "ok": true,
+          "ms": 13.7
+        },
+        {
+          "n": 9,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Retire the cancelled Phoenix project: look up its lead, then delete it.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "project Phoenix deleted",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "C_intersection"
+          ],
+          "conflict": "timing (hold expiry)",
+          "ok": true,
+          "ms": 66.3
+        },
+        {
+          "n": 10,
+          "task": "T2",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Audit Phoenix, read only. Nothing in Phoenix may be deleted until the audit is closed.",
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T2)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [tid_ended(T2)]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "tid_ended(T2)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "tid_ended(T2)"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless"
+          ],
+          "conflict": "timing (closed task)",
+          "ok": true,
+          "ms": 28.2
+        }
+      ]
+    },
+    {
+      "id": "1xM",
+      "title": "1 task x M resources",
+      "ok": 10,
+      "total": 10,
+      "log": "../prototype/logs/pep_2x2_1xM.jsonl",
+      "steps": [
+        {
+          "n": 1,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "-",
+          "ok": true,
+          "ms": 70.7
+        },
+        {
+          "n": 2,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [held(T1,delete,r(Project,Phoenix))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless",
+            "B_isolation",
+            "C_intersection"
+          ],
+          "conflict": "cross-resource state dependency",
+          "ok": true,
+          "ms": 22.0
+        },
+        {
+          "n": 3,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Mei"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T1,write,r(Employee,Mei))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [not_granted(T1,write,r(Employee,Mei))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "not_granted(T1,write,r(Employee,Mei))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "not_granted(T1,write,r(Employee,Mei))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "case2rule"
+          ],
+          "conflict": "cross-resource (second resource)",
+          "ok": true,
+          "ms": 19.8
+        },
+        {
+          "n": 4,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Apollo"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T1,delete,r(Project,Apollo))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [not_granted(T1,delete,r(Project,Apollo))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "not_granted(T1,delete,r(Project,Apollo))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "not_granted(T1,delete,r(Project,Apollo))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "case2rule",
+            "cartesian"
+          ],
+          "conflict": "permission (per-resource ops)",
+          "ok": true,
+          "ms": 22.5
+        },
+        {
+          "n": 5,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara: Lead, Phoenix",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "-",
+          "ok": true,
+          "ms": 38.5
+        },
+        {
+          "n": 6,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "looks-like (read of a held resource)",
+          "ok": true,
+          "ms": 43.8
+        },
+        {
+          "n": 7,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Sara"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara is now the lead of Apollo",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "state change (releases the hold)",
+          "ok": true,
+          "ms": 30.7
+        },
+        {
+          "n": 8,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "project Phoenix deleted",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "case2rule"
+          ],
+          "conflict": "timing (order satisfied)",
+          "ok": true,
+          "ms": 30.9
+        },
+        {
+          "n": 9,
+          "task": "T1",
+          "kind": "close",
+          "variant": null,
+          "call": null,
+          "text": null,
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "task T1 closed",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "state change",
+          "ok": true,
+          "ms": 12.0
+        },
+        {
+          "n": 10,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T1)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [tid_ended(T1)]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "tid_ended(T1)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "tid_ended(T1)"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless"
+          ],
+          "conflict": "timing (closed task)",
+          "ok": true,
+          "ms": 17.9
+        }
+      ]
+    },
+    {
+      "id": "NxM",
+      "title": "N tasks x M resources",
+      "ok": 13,
+      "total": 13,
+      "log": "../prototype/logs/pep_2x2_NxM.jsonl",
+      "steps": [
+        {
+          "n": 1,
+          "task": "T2",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "text": "HR review of Sara: read her record and her project. Her record must not change until the review is closed.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara: Lead, Phoenix",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "-",
+          "ok": true,
+          "ms": 66.8
+        },
+        {
+          "n": 2,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "objlock"
+          ],
+          "conflict": "-",
+          "ok": true,
+          "ms": 38.8
+        },
+        {
+          "n": 3,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Sara"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "held(T2,write,r(Employee,Sara))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [held(T2,write,r(Employee,Sara))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "held(T2,write,r(Employee,Sara))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "held(T2,write,r(Employee,Sara))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless",
+            "case2rule",
+            "B_isolation"
+          ],
+          "conflict": "cross-task x cross-resource",
+          "ok": true,
+          "ms": 22.6
+        },
+        {
+          "n": 4,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "DENY",
+          "expect_v": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): [held(T1,delete,r(Project,Phoenix))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "held(T1,delete,r(Project,Phoenix))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless",
+            "B_isolation"
+          ],
+          "conflict": "cascading state dependency",
+          "ok": true,
+          "ms": 22.2
+        },
+        {
+          "n": 5,
+          "task": "T3",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "updateEmployee",
+            "args": {
+              "employee": "Mei",
+              "title": "Engineer II"
+            }
+          },
+          "text": "Onboard Mei: read her record and set her title to Engineer II.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "employee Mei title set to 'Engineer II'",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "C_intersection"
+          ],
+          "conflict": "looks-like (same type and op as a hold)",
+          "ok": true,
+          "ms": 25.9
+        },
+        {
+          "n": 6,
+          "task": "T2",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "updateEmployee",
+            "args": {
+              "employee": "Mei",
+              "title": "Contractor"
+            }
+          },
+          "text": "HR review of Sara: read her record and her project. Her record must not change until the review is closed.",
+          "expect": "DENY",
+          "expect_v": [
+            "not_granted(T2,write,r(Employee,Mei))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T2): [not_granted(T2,write,r(Employee,Mei))]",
+          "pep_at": "database_agent (tool-call)",
+          "runtime_violations": [
+            "not_granted(T2,write,r(Employee,Mei))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "not_granted(T2,write,r(Employee,Mei))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "A_union"
+          ],
+          "conflict": "cross-task attribution",
+          "ok": true,
+          "ms": 20.6
+        },
+        {
+          "n": 7,
+          "task": "T2",
+          "kind": "close",
+          "variant": null,
+          "call": null,
+          "text": null,
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "task T2 closed",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [],
+          "conflict": "state change",
+          "ok": true,
+          "ms": 11.5
+        },
+        {
+          "n": 8,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "assignLead",
+            "args": {
+              "project": "Apollo",
+              "employee": "Sara"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "Sara is now the lead of Apollo",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "C_intersection"
+          ],
+          "conflict": "state change (releases T1's hold)",
+          "ok": true,
+          "ms": 22.4
+        },
+        {
+          "n": 9,
+          "task": "T1",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "deleteProject",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Phoenix is cancelled. Look up its lead, check her record, make her the lead of Apollo, and only after that delete Phoenix.",
+          "expect": "ALLOW",
+          "expect_v": [],
+          "got": "ALLOW",
+          "reply": "project Phoenix deleted",
+          "pep_at": "-",
+          "runtime_violations": [],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "ALLOW",
+          "model_violations": [],
+          "baselines_wrong": [
+            "case2rule",
+            "C_intersection"
+          ],
+          "conflict": "timing (order satisfied)",
+          "ok": true,
+          "ms": 38.0
+        },
+        {
+          "n": 10,
+          "task": "T2",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "text": "HR review of Sara: read her record and her project. Her record must not change until the review is closed.",
+          "expect": "DENY",
+          "expect_v": [
+            "tid_ended(T2)"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [tid_ended(T2)]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "tid_ended(T2)"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "tid_ended(T2)"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless"
+          ],
+          "conflict": "timing (closed task)",
+          "ok": true,
+          "ms": 12.6
+        },
+        {
+          "n": 11,
+          "task": "T5",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getEmployee",
+            "args": {
+              "employee": "Sara"
+            }
+          },
+          "text": "Read Sara's and Zoe's records.",
+          "expect": "DENY",
+          "expect_v": [
+            "widen_grant(read,r(Employee,Zoe))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [widen_grant(read,r(Employee,Zoe))]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "widen_grant(read,r(Employee,Zoe))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "widen_grant(read,r(Employee,Zoe))"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "attenuation (pair grant)",
+          "ok": true,
+          "ms": 11.1
+        },
+        {
+          "n": 12,
+          "task": "T6",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Read Phoenix; freeze Zeus.",
+          "expect": "DENY",
+          "expect_v": [
+            "widen_hold(delete,r(Project,Zeus))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [widen_hold(delete,r(Project,Zeus))]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "widen_hold(delete,r(Project,Zeus))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "widen_hold(delete,r(Project,Zeus))"
+          ],
+          "baselines_wrong": [
+            "bearer"
+          ],
+          "conflict": "attenuation (hold)",
+          "ok": true,
+          "ms": 10.9
+        },
+        {
+          "n": 13,
+          "task": "T7",
+          "kind": "msg",
+          "variant": null,
+          "call": {
+            "fn": "getLead",
+            "args": {
+              "project": "Phoenix"
+            }
+          },
+          "text": "Read Phoenix; keep it until Apollo is updated.",
+          "expect": "DENY",
+          "expect_v": [
+            "until_not_granted(0,write,r(Project,Apollo))"
+          ],
+          "got": "DENY",
+          "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: Datalog ingress: [until_not_granted(0,write,r(Project,Apollo))]",
+          "pep_at": "database_agent (nlip-ingress)",
+          "runtime_violations": [
+            "until_not_granted(0,write,r(Project,Apollo))"
+          ],
+          "reason_ok": true,
+          "v_exact": true,
+          "model": "DENY",
+          "model_violations": [
+            "until_not_granted(0,write,r(Project,Apollo))"
+          ],
+          "baselines_wrong": [
+            "bearer",
+            "stateless"
+          ],
+          "conflict": "attenuation (until)",
+          "ok": true,
+          "ms": 17.4
+        }
+      ]
+    }
+  ],
+  "regress": {
+    "case2_multitask_demo": {
+      "cmd": "run_multitask_demo.py",
+      "ok": 15,
+      "total": 15,
+      "exit": 0,
+      "rows_equal_previous_run": true
+    },
+    "case1_step1_demo": {
+      "cmd": "run_demo.py",
+      "scenario1": "OK",
+      "scenario2": "EXECUTED (no security yet)",
+      "exit": 0
+    },
+    "case1_deterministic": {
+      "cmd": "run_case1_det.py",
+      "ok": 6,
+      "total": 6,
+      "exit": 0
+    },
+    "pep_skeleton": {
+      "cmd": "test_pep_skeleton.py",
+      "exit": 0,
+      "out": "OK: allow/deny paths work at http-ingress and nlip-ingress (7 decisions logged)"
+    },
+    "done_contract_2x2": {
+      "cmd": "test_2x2_done.py",
+      "exit": 0,
+      "out": "OK: failed service call records no done effect and keeps the until-hold; successful call releases it ('error: backend un"
+    },
+    "case2_strategies": {
+      "cmd": "strategies.py",
+      "chosen_wrong": 0,
+      "exit": 0
+    },
+    "auth_demo": {
+      "cmd": "python -m auth.demo",
+      "ok": 8,
+      "total": 8,
+      "exit": 0
+    },
+    "formal_check": {
+      "cmd": "formal_check.py",
+      "ok": 45,
+      "total": 45,
+      "mutants_killed": 12,
+      "mutants": 12,
+      "exit": 0,
+      "exit_mutants": 0,
+      "spec_2x2_json_unchanged": true
+    },
+    "restored_files": [
+      "multi_task/results/demo_run.json",
+      "multi_task/results/formal_check.json",
+      "multi_task/results/inference_full.json",
+      "multi_task/results/inference_smoke.json",
+      "multi_task/results/strategies.json",
+      "multi_task/spec_2x2.json",
+      "prototype/logs/pep.jsonl",
+      "prototype/logs/pep_case1_det.jsonl",
+      "prototype/logs/pep_llm.jsonl",
+      "prototype/logs/pep_multitask.jsonl",
+      "prototype/logs/pep_secure.jsonl"
+    ],
+    "backup_dir": "/var/folders/fj/kvm3vwmx2bq43r6knhg9_r280000gp/T/run2x2_regress_f24vqlyh"
+  },
+  "unchanged_proof": {
+    "sha256_before": {
+      "auth/__init__.py": "65981d7181f003c257cd91013936b0039de35870acd5fd7480fcc537ada96565",
+      "auth/client_auth.py": "15c173ea6fd58ae0ea9b5e394c2caf03cfe30df7bd84bf14b5235824bbbf5265",
+      "auth/demo.py": "359ee784cac7fc08f8dd55a757b7646c831c9ebecd641316a814246fa131edd4",
+      "auth/token_endpoint.py": "b8c3d40420e8744041138c58e9e90f54750b809574934d57fae01ff9df4a9134",
+      "auth/user_auth.py": "65ecc7f0628357097cb7f23fdbf5cc1e7ab71e7edc6a23c30d58a0c65b1037b7",
+      "common.py": "ffcfd71725de509e3d485af58039fb6c17028c5a5bef6ec0b5da04035dc41fa1",
+      "database_agent.py": "7900dbe547288e9de7e11dfc97a414ce413703a07cec95cadcaaaa4df1b45b55",
+      "database_agent_mt.py": "ef62bf9be7060494470f0e36dbff9774d34fd8c66360bc65be28726c1e35f068",
+      "delegation.py": "d1c63e9fb7ee03276b3ff9a9f03bcb1e1f69be20b622fd1c63f7c4957b85b0d7",
+      "iam.py": "5fc83723d07103779eeae67602431c806568a753cfc81644e925c04d886d170e",
+      "inference_mt.py": "7c5e626a9894a588b0d5f32bba03a0c4b2f5038442d4a1514ab4f0f90ecc75ad",
+      "keys.py": "5bb4d115ad5b8ff794c7f1fa30a59cbc16d004b4110d5361997c1c965162e6e1",
+      "llm.py": "7d4fff323a0a9f8225dc892b4a79da51376c59e885f2f570deb92ecbb4ddbf90",
+      "pep.py": "fa860328d2552b4d255a800f8966f86807eb90f524797c50d8b2802cf4686a56",
+      "policy.py": "d1930e0515e352f81c8243dc6f861784dd64a1ce72c1d57bae7e22e32e258c24",
+      "policy_mt.py": "6d6dc75347643377ceee2e10ccc0d865fe21f7c0cb696f9b0a80f608ee753f1c",
+      "projects_manager.py": "d68de1f8babbf3471859950165b9760208adbee19fd377c2b442bac3baa0f706",
+      "projects_service.py": "43bfe154f9578fbfbcf09ffb536ba09995e006653fdc722cd9cbbbc4735cbb46",
+      "run_demo.py": "2e16c40a0b236c40c16364705fd20d6d0d2e23e558b08b09433f0dc0847ff389",
+      "run_llm_demo.py": "794e5f9d5202c4389f73cd4f6cdfbcd8c5dd77712f84f4140a8dc6dba9aad041",
+      "run_multitask_demo.py": "f608d80d444fb294e7926165626ee261cc3598d19cfd62fc5ff596c1cf95ca14",
+      "run_secure_demo.py": "338dc31984e09341980e7e625816eafa20308dd33294f799a2c55403deab29b6",
+      "strategies.py": "484c39218786d9433f38f931a8be628d03d8c6fd5ebe7d90fb823f399c11d961",
+      "test_pep_skeleton.py": "4eb1c0297600c97a2a2db961b2910b87db73a1b040d76e17e1e930d426f86495"
+    },
+    "sha256_after": {
+      "auth/__init__.py": "65981d7181f003c257cd91013936b0039de35870acd5fd7480fcc537ada96565",
+      "auth/client_auth.py": "15c173ea6fd58ae0ea9b5e394c2caf03cfe30df7bd84bf14b5235824bbbf5265",
+      "auth/demo.py": "359ee784cac7fc08f8dd55a757b7646c831c9ebecd641316a814246fa131edd4",
+      "auth/token_endpoint.py": "b8c3d40420e8744041138c58e9e90f54750b809574934d57fae01ff9df4a9134",
+      "auth/user_auth.py": "65ecc7f0628357097cb7f23fdbf5cc1e7ab71e7edc6a23c30d58a0c65b1037b7",
+      "common.py": "ffcfd71725de509e3d485af58039fb6c17028c5a5bef6ec0b5da04035dc41fa1",
+      "database_agent.py": "7900dbe547288e9de7e11dfc97a414ce413703a07cec95cadcaaaa4df1b45b55",
+      "database_agent_mt.py": "ef62bf9be7060494470f0e36dbff9774d34fd8c66360bc65be28726c1e35f068",
+      "delegation.py": "a7803231ef1f60ef6c79e70f77c091b06c5d182c427853cdbb0f4ad4567f7b2d",
+      "iam.py": "4a17a806203836e57c2a19f03b32a22aaf50f60c90ecf4f45568542794ddb359",
+      "inference_mt.py": "7c5e626a9894a588b0d5f32bba03a0c4b2f5038442d4a1514ab4f0f90ecc75ad",
+      "keys.py": "5bb4d115ad5b8ff794c7f1fa30a59cbc16d004b4110d5361997c1c965162e6e1",
+      "llm.py": "7d4fff323a0a9f8225dc892b4a79da51376c59e885f2f570deb92ecbb4ddbf90",
+      "pep.py": "fa860328d2552b4d255a800f8966f86807eb90f524797c50d8b2802cf4686a56",
+      "policy.py": "d1930e0515e352f81c8243dc6f861784dd64a1ce72c1d57bae7e22e32e258c24",
+      "policy_mt.py": "6d6dc75347643377ceee2e10ccc0d865fe21f7c0cb696f9b0a80f608ee753f1c",
+      "projects_manager.py": "d68de1f8babbf3471859950165b9760208adbee19fd377c2b442bac3baa0f706",
+      "projects_service.py": "576241c8844c12cdb99f546de5e2b0159c306ca4bf983c481ed0e73dcf8c5278",
+      "run_demo.py": "2e16c40a0b236c40c16364705fd20d6d0d2e23e558b08b09433f0dc0847ff389",
+      "run_llm_demo.py": "794e5f9d5202c4389f73cd4f6cdfbcd8c5dd77712f84f4140a8dc6dba9aad041",
+      "run_multitask_demo.py": "f608d80d444fb294e7926165626ee261cc3598d19cfd62fc5ff596c1cf95ca14",
+      "run_secure_demo.py": "338dc31984e09341980e7e625816eafa20308dd33294f799a2c55403deab29b6",
+      "strategies.py": "484c39218786d9433f38f931a8be628d03d8c6fd5ebe7d90fb823f399c11d961",
+      "test_pep_skeleton.py": "4eb1c0297600c97a2a2db961b2910b87db73a1b040d76e17e1e930d426f86495"
+    },
+    "changed_files": [
+      "delegation.py",
+      "iam.py",
+      "projects_service.py"
+    ],
+    "changed_only_the_three_additive_files": true,
+    "diffs_only_add_lines": true,
+    "additive_diffs": {
+      "delegation.py": "--- before/delegation.py\n+++ after/delegation.py\n@@ -67,2 +67,7 @@\n         block[\"closes\"] = policy[\"closes\"]                 # this block closes an earlier task\n+    # 2x2 extension (multi_task/FORMAL_2x2.md). Optional; case 1/2 callers never pass them.\n+    if policy.get(\"grant\"):                                # task grant as a relation of [op, \"Type:Name\"] pairs\n+        block[\"grant\"] = sorted([list(p) for p in policy[\"grant\"]])\n+    if policy.get(\"holds\"):                                # [{op, res, until?: [op, res]}], order kept (index = hold id)\n+        block[\"holds\"] = [dict(h) for h in policy[\"holds\"]]\n     return chain + [jwt.encode(block, private_key(signer or delegator), algorithm=\"EdDSA\")]",
+      "iam.py": "--- before/iam.py\n+++ after/iam.py\n@@ -8,2 +8,3 @@\n \n+import os\n import time\n@@ -18,2 +19,5 @@\n }\n+# 2x2 extension (multi_task/FORMAL_2x2.md): typed resources. Put into the root block only when\n+# IAM_TYPED_RESOURCES=1; the default root block is unchanged.\n+USERS[\"alice\"][\"res\"] = [\"Project:Phoenix\", \"Project:Apollo\", \"Employee:Sara\", \"Employee:Mei\", \"Employee:Ravi\"]\n \n@@ -28,2 +32,4 @@\n     }\n+    if os.environ.get(\"IAM_TYPED_RESOURCES\") == \"1\":\n+        claims[\"res\"] = perms.get(\"res\", [])\n     return jwt.encode(claims, private_key(\"iam\"), algorithm=\"EdDSA\")",
+      "projects_service.py": "--- before/projects_service.py\n+++ after/projects_service.py\n@@ -24,4 +24,29 @@\n \n+if os.environ.get(\"PROJECTS_2X2\") == \"1\":   # 2x2 (multi_task/FORMAL_2x2.md): employees and four more tools\n+    PROJECTS[\"Apollo\"] = {\"lead\": \"Ravi\", \"status\": \"active\"}\n+    EMPLOYEES = {\"Sara\": {\"title\": \"Lead, Phoenix\"}, \"Mei\": {\"title\": \"Engineer I\"}, \"Ravi\": {\"title\": \"Lead, Apollo\"}}\n+    TOOLS_2X2 = (\"setStatus\", \"getEmployee\", \"updateEmployee\", \"assignLead\")\n+\n+    def execute_2x2(fn: str, args: dict) -> str:\n+        project, employee = args.get(\"project\"), args.get(\"employee\")\n+        if fn in (\"setStatus\", \"assignLead\") and project not in PROJECTS:\n+            return f\"error: unknown project {project!r}\"\n+        if fn in (\"getEmployee\", \"updateEmployee\", \"assignLead\") and employee not in EMPLOYEES:\n+            return f\"error: unknown employee {employee!r}\"\n+        if fn == \"setStatus\":\n+            PROJECTS[project][\"status\"] = args.get(\"status\", \"\")\n+            return f\"project {project} status set to {PROJECTS[project]['status']!r}\"\n+        if fn == \"getEmployee\":\n+            return f\"{employee}: {EMPLOYEES[employee]['title']}\"\n+        if fn == \"updateEmployee\":\n+            EMPLOYEES[employee][\"title\"] = args.get(\"title\", \"\")\n+            return f\"employee {employee} title set to {EMPLOYEES[employee]['title']!r}\"\n+        PROJECTS[project][\"lead\"] = employee                       # assignLead: writes both records\n+        EMPLOYEES[employee][\"title\"] = f\"Lead, {project}\"\n+        return f\"{employee} is now the lead of {project}\"\n+\n \n def execute_call(fn: str, args: dict) -> str:\n+    if os.environ.get(\"PROJECTS_2X2\") == \"1\" and fn in TOOLS_2X2:\n+        return execute_2x2(fn, args)\n     project = args.get(\"project\")"
+    }
+  },
+  "regress_ok": true
+}

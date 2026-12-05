@@ -1,0 +1,13 @@
+# secrets and generated state: never commit
+.keys/
+.secrets/
+*.pem
+.env
+.venv/
+__pycache__/
+prototype/logs/*
+!prototype/logs/.gitkeep
+.DS_Store
+# nlip-iam local state (private OIDC key, user DB)
+prototype/auth/nlip-iam/nlipiam/db.sqlite3
+prototype/auth/nlip-iam/nlipiam/oidc.key

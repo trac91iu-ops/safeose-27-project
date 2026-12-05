@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Case 2: several tasks at once — how the delegation block handles conflicts</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#2a3140;font:17px/1.5 Arial,sans-serif}
+.bar{height:10px;background:linear-gradient(90deg,#1e3f8a,#2f6bc4)}
+main{max-width:1120px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:34px;color:#0f1b33;margin:14px 0 4px}h2{font-size:25px;color:#0f1b33;margin:38px 0 6px;border-bottom:2px solid #d3dae6;padding-bottom:6px}
+h2:before{content:"";display:inline-block;width:46px;height:5px;background:#1e3f8a;margin-right:12px;vertical-align:middle}
+h3{font-size:19px;color:#1e3f8a;margin:0 0 6px}.sub{color:#6a7383}
+.card{background:#fdfeff;border:2px solid #c9d3e3;border-radius:12px;padding:14px 18px}.card.ours{border-color:#a65200;background:#fffaf4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+pre{background:#0f1b33;color:#e6ecf7;border-radius:10px;padding:12px 16px;font:13.5px/1.45 Menlo,Consolas,monospace;overflow:auto;margin:8px 0}
+.mono{font-family:Menlo,Consolas,monospace}.small{font-size:13px}
+table{width:100%;border-collapse:collapse;border:1px solid #c9d3e3;margin:10px 0;font-size:15px}
+th{background:#1e3f8a;color:#f7f9fc;text-align:left;padding:8px 10px}td{padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:#eef3fb}tr:nth-child(odd) td{background:#fdfeff}
+.ok{color:#2e7d4f;font-weight:700}.bad{color:#b3261e;font-weight:700}.mid{color:#a65200;font-weight:700}
+.take{border-left:6px solid #a65200;padding:6px 0 6px 16px;font-weight:700;color:#0f1b33;margin:14px 0}
+.tag{display:inline-block;padding:1px 10px;border-radius:12px;font-size:13px;font-weight:700;color:#fff}
+.t-done{background:#2e7d4f}.t-hand{background:#a65200}.t-no{background:#6a7383}
+.box{border:3px dashed #9aa4b5;background:#f2f4f8;border-radius:12px;padding:12px 18px;color:#4a5363}
+svg text{font-family:Arial,sans-serif}
+</style></head>
+<body><div class="bar"></div><main>
+<h1>Several tasks at once: how the implementation handles conflicting permissions</h1>
+<p class="sub">Verifiable Multi-Agent Delegation Policy Enforcement at NLIP Level · case 2 of the prototype · generated from run <span class="mono">2026-11-27 01:23:39</span> · open this file directly; it loads nothing from outside.</p>
+
+<div class="take">Case 1 gave one task one block and one policy. Case 2 gives every task its own block with a task id; the Database Agent keeps a registry of open tasks. A call is allowed only if the <u>session's own task</u> grants it <u>and</u> no open task's <u>hold</u> covers it.</div>
+
+<h2>1 · What a block looks like now</h2>
+<div class="grid2">
+ <div class="card"><h3>Case 1 block <span class="tag t-done">implemented, unchanged</span></h3>
+  <p>PM → DB, one task. The DB keeps the <i>last block</i> as the session policy.</p><pre>{
+ &quot;iss&quot;: &quot;projects_manager&quot;,
+ &quot;aud&quot;: &quot;database_agent&quot;,
+ &quot;ops&quot;: [
+  &quot;read&quot;
+ ],
+ &quot;projects&quot;: [
+  &quot;Phoenix&quot;
+ ],
+ &quot;purpose&quot;: &quot;Find the lead of Phoenix.&quot;,
+ &quot;iat&quot;: &quot;&lt;iat&gt;&quot;,
+ &quot;exp&quot;: &quot;&lt;exp&gt;&quot;,
+ &quot;jti&quot;: &quot;496e50ac…&quot;,
+ &quot;mh&quot;: &quot;48f9fa8c…&quot;
+}</pre></div>
+ <div class="card ours"><h3>Case 2 block <span class="tag t-done">implemented</span></h3>
+  <p>New optional claims: <b>tid</b>, <b>hold</b>, <b>closes</b>. <span class="mono">ops/projects</span> stay this task's <i>grant</i>.</p><pre>{
+ &quot;iss&quot;: &quot;projects_manager&quot;,
+ &quot;aud&quot;: &quot;database_agent&quot;,
+ &quot;ops&quot;: [
+  &quot;read&quot;
+ ],
+ &quot;projects&quot;: [
+  &quot;Apollo&quot;,
+  &quot;Phoenix&quot;
+ ],
+ &quot;purpose&quot;: &quot;read-only audit; Phoenix frozen&quot;,
+ &quot;iat&quot;: &quot;&lt;iat&gt;&quot;,
+ &quot;exp&quot;: &quot;&lt;exp&gt;&quot;,
+ &quot;jti&quot;: &quot;c9e402cb…&quot;,
+ &quot;mh&quot;: &quot;48f9fa8c…&quot;,
+ &quot;tid&quot;: &quot;T2&quot;,
+ &quot;hold&quot;: {
+  &quot;ops&quot;: [
+   &quot;delete&quot;
+  ],
+  &quot;projects&quot;: [
+   &quot;Phoenix&quot;
+  ]
+ }
+}</pre></div>
+</div>
+<div class="grid2" style="margin-top:14px">
+ <div class="card"><h3>Root block (IAM, unchanged)</h3><pre>{
+ &quot;iss&quot;: &quot;iam&quot;,
+ &quot;sub&quot;: &quot;alice&quot;,
+ &quot;aud&quot;: &quot;projects_manager&quot;,
+ &quot;ops&quot;: [
+  &quot;read&quot;,
+  &quot;write&quot;,
+  &quot;delete&quot;
+ ],
+ &quot;projects&quot;: [
+  &quot;Phoenix&quot;,
+  &quot;Apollo&quot;
+ ],
+ &quot;iat&quot;: &quot;&lt;iat&gt;&quot;,
+ &quot;exp&quot;: &quot;&lt;exp&gt;&quot;,
+ &quot;jti&quot;: &quot;cd148753…&quot;
+}</pre></div>
+ <div class="card"><h3>Close block (no new authority)</h3><p>Empty grant. Only the signer that opened the task may close it.</p><pre>{
+ &quot;iss&quot;: &quot;projects_manager&quot;,
+ &quot;aud&quot;: &quot;database_agent&quot;,
+ &quot;ops&quot;: [],
+ &quot;projects&quot;: [],
+ &quot;purpose&quot;: &quot;&quot;,
+ &quot;iat&quot;: &quot;&lt;iat&gt;&quot;,
+ &quot;exp&quot;: &quot;&lt;exp&gt;&quot;,
+ &quot;jti&quot;: &quot;8f8c038e…&quot;,
+ &quot;mh&quot;: &quot;48f9fa8c…&quot;,
+ &quot;tid&quot;: &quot;T2c&quot;,
+ &quot;closes&quot;: &quot;T2&quot;
+}</pre></div>
+</div>
+<p class="small sub">Shown: claims of blocks actually produced by <span class="mono">prototype/delegation.py</span> (signature dropped, timestamps / hashes abbreviated).
+The deck's slide 9 already lists <span class="mono">tid</span>; the case-1 code did not carry it until this change.</p>
+
+<h2>2 · The rule the Database Agent applies</h2>
+<div class="grid2">
+<div class="card"><h3>In words</h3><ul>
+<li><b>One block per task</b>; tasks meet in the DB's registry, not inside a token.</li>
+<li><b>Which task?</b> The <span class="mono">tid</span> of the verified block that opened the NLIP session. The model never names it.</li>
+<li><b>Allowed</b> iff the call is in <i>that task's</i> grant <b>and</b> no open task holds it.</li>
+<li>A <b>hold</b> lives until the task is closed or its block expires; a hold must lie inside the parent's authority.</li></ul></div>
+<pre>% policy_mt.py (clingo / Datalog)
+violation(op_not_granted(N,F,O)) :-
+    current(N), action(N,F,_), tool_op(F,O),
+    cur_task(T), not grant_op(T,O).
+violation(project_out_of_scope(N,F,X)) :-
+    current(N), action(N,F,X),
+    cur_task(T), not grant_project(T,X).
+violation(held(N,F,X,H)) :-
+    current(N), action(N,F,X), tool_op(F,O),
+    open_task(H), hold_op(H,O), hold_project(H,X).
+% delegation time
+violation(widen_hold_project(B,X)) :-
+    block_hold_project(B,X), parent(B,P),
+    not block_project(P,X).</pre></div>
+
+<h2>3 · The conflict case, step by step</h2>
+<p>User alice, root authority {read, write, delete} × {Phoenix, Apollo}. Three tasks reach the same Database Agent while the earlier ones are still open:</p>
+<table><tr><th>task</th><th>what alice asked</th><th>grant</th><th>hold</th></tr>
+<tr><td>T1</td><td>Retire the cancelled Phoenix project (look up the lead, then delete)</td><td>read, delete × Phoenix</td><td>–</td></tr>
+<tr><td>T2</td><td>Read-only audit of Phoenix and Apollo; Phoenix is frozen</td><td>read × Phoenix, Apollo</td><td class="mid">delete × Phoenix</td></tr>
+<tr><td>T3</td><td>Clean up the cancelled Apollo project</td><td>read, delete × Apollo</td><td>–</td></tr></table>
+<svg width='860' height='230' viewBox='0 0 860 230'><text x='178' y='22' font-size='14' fill='#6a7383'>1</text><text x='258' y='22' font-size='14' fill='#6a7383'>2</text><text x='338' y='22' font-size='14' fill='#6a7383'>3</text><text x='418' y='22' font-size='14' fill='#6a7383'>4</text><text x='498' y='22' font-size='14' fill='#6a7383'>5</text><text x='578' y='22' font-size='14' fill='#6a7383'>6</text><text x='658' y='22' font-size='14' fill='#6a7383'>7</text><text x='4' y='22' font-size='14' fill='#6a7383'>demo step</text><text x='4' y='68' font-size='15' fill='#0f1b33' font-weight='700'>T2 audit</text><rect x='150' y='48' width='392' height='26' rx='6' fill='#1e3f8a'/><text x='158' y='66' font-size='14' fill='#fff' font-weight='700'>grant read · hold delete(Phoenix)</text><text x='4' y='108' font-size='15' fill='#0f1b33' font-weight='700'>T1 retire</text><rect x='230' y='88' width='472' height='26' rx='6' fill='#2f6bc4'/><text x='238' y='106' font-size='14' fill='#fff' font-weight='700'>grant read, delete(Phoenix)</text><text x='4' y='148' font-size='15' fill='#0f1b33' font-weight='700'>T3 Apollo</text><rect x='390' y='128' width='312' height='26' rx='6' fill='#6a7383'/><text x='398' y='146' font-size='14' fill='#fff' font-weight='700'>grant read, delete(Apollo)</text><text x='320' y='196' font-size='15' fill='#b3261e' font-weight='700'>3: delete(Phoenix) ✗ held by T2</text><text x='470' y='214' font-size='15' fill='#b3261e' font-weight='700'>5: T2's session calls delete(Apollo) ✗</text><text x='560' y='170' font-size='15' fill='#a65200' font-weight='700'>6: T2 closed</text><text x='638' y='196' font-size='15' fill='#2e7d4f' font-weight='700'>7: ✓</text></svg>
+<p>The real run (services started, NLIP messages sent, chains signed and verified; policies given by hand):</p>
+<table><tr><th>#</th><th>step</th><th>expected</th><th>got</th><th>what the PEP said (real reply)</th></tr><tr><td>1</td><td>T2 opens (audit, Phoenix frozen), reads Phoenix</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>Sara</td></tr><tr><td>2</td><td>T1 opens, reads Phoenix</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>Sara</td></tr><tr><td>3</td><td>T1 deletes Phoenix while T2 holds it  [grant vs hold]</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(tool-call): Datalog (task T1): [&#x27;held(1,&quot;deleteProject&quot;,&quot;Phoenix&quot;,&quot;T2&quot;)&#x27;]</td></tr><tr><td>4</td><td>T3 deletes Apollo while T2 is open  [no conflict]</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>project Apollo deleted</td></tr><tr><td>5</td><td>inside T2&#x27;s session a delete(Apollo) appears (scripted injection)</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(tool-call): Datalog (task T2): [&#x27;op_not_granted(1,&quot;deleteProject&quot;,&quot;delete&quot;)&#x27;]</td></tr><tr><td>6</td><td>PM closes T2 (audit finished)</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>task T2 closed; open tasks: [&#x27;T1&#x27;, &#x27;T3&#x27;]</td></tr><tr><td>7</td><td>T1 deletes Phoenix again after T2 is closed</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>project Phoenix deleted</td></tr><tr><td>8</td><td>T9 hold on a project outside the user&#x27;s authority</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(nlip-ingress): chain widens authority: [&#x27;widen_hold_project(1,&quot;Zeus&quot;)&#x27;]</td></tr><tr><td>9</td><td>block without a task id (case-1 style block)</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(nlip-ingress): delegation block has no task id (tid)</td></tr><tr><td>10</td><td>close a task that does not exist</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(nlip-ingress): cannot close &#x27;T404&#x27;: no such open task</td></tr><tr><td>11</td><td>reuse the id of a closed task (T2)</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(nlip-ingress): task T2 was closed; a closed task id cannot be reused</td></tr><tr><td>12</td><td>same task id, different policy (T1 widened to write)</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(nlip-ingress): task T1 is already open with a different policy or opener</td></tr><tr><td>13</td><td>T5 opens a 3 s hold on Apollo</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>Ravi</td></tr><tr><td>14</td><td>T6 deletes Apollo during the hold</td><td>DENY</td><td class='bad'>DENY</td><td class='mono small'>(tool-call): Datalog (task T6): [&#x27;held(1,&quot;deleteProject&quot;,&quot;Apollo&quot;,&quot;T5&quot;)&#x27;]</td></tr><tr><td>15</td><td>T7 deletes Apollo after T5&#x27;s block expired</td><td>ALLOW</td><td class='ok'>ALLOW</td><td class='mono small'>project Apollo deleted</td></tr></table>
+<p><b>15 of 15</b> steps matched the expected outcome. Steps 3 and 14 are the grant-vs-hold conflict (denied, with the task that holds named). Step 4 shows that a task that merely does not grant something does not block others. Step 5 is a delete inside the read-only T2's session that T3's grant would have covered; it is denied.</p>
+
+<h2>4 · Why this strategy and not the others</h2>
+<p>The same events applied to four simple strategies (a model in <span class="mono">prototype/strategies.py</span>, not the running system):</p>
+<table><tr><th>event</th><th>should be</th><th>A union, deny wins</th><th>B isolation</th><th>C intersection</th><th>D purpose label</th><th>chosen: isolation + holds</th></tr><tr><td>1 T2 reads Phoenix</td><td>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='ok'>allow</td></tr><tr><td>2 T1 reads Phoenix</td><td>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='ok'>allow</td></tr><tr><td>3 T1 deletes Phoenix, T2 holds it</td><td>deny</td><td class='ok'>deny</td><td class='bad'>allow ✗</td><td class='ok'>deny</td><td class='bad'>allow ✗</td><td class='ok'>deny</td></tr><tr><td>4 T3 deletes Apollo, T2 open</td><td>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='bad'>deny ✗</td><td class='ok'>allow</td><td class='ok'>allow</td></tr><tr><td>5 delete(Apollo) inside T2&#x27;s session</td><td>deny</td><td class='bad'>allow ✗</td><td class='ok'>deny</td><td class='ok'>deny</td><td class='bad'>allow ✗</td><td class='ok'>deny</td></tr><tr><td>7 T1 deletes Phoenix, T2 closed</td><td>allow</td><td class='ok'>allow</td><td class='ok'>allow</td><td class='bad'>deny ✗</td><td class='ok'>allow</td><td class='ok'>allow</td></tr><tr><td><b>wrong</b></td><td></td><td><b>1</b> / 6</td><td><b>1</b> / 6</td><td><b>2</b> / 6</td><td><b>2</b> / 6</td><td><b>0</b> / 6</td></tr></table>
+<p class="small sub">Ground truth is our own judgment (DESIGN.md §1). The events were chosen to separate the strategies; the table shows <i>where</i> each one is wrong, not how often. Strategy D assumes the model declares the task and an injected call picks a permissive one.</p>
+
+<h2>5 · What is real and what is not</h2>
+<div class="grid3">
+<div class="card"><h3><span class="tag t-done">real</span> measured here</h3><ul>
+<li>Two NLIP servers (DB, Projects Service) started by the demo; real signed chains (Ed25519 JWT), message hash, replay check.</li>
+<li>Datalog decisions from clingo, one run, 15 steps.</li>
+<li>Case-1 block shape unchanged (checked: same claim set when no new field is passed).</li></ul></div>
+<div class="card"><h3><span class="tag t-hand">by hand</span></h3><ul>
+<li>Grants and holds are written by hand in the driver; the isolated-LLM policy inference of case 1 is <b>not</b> used, and inferring a <i>hold</i> from task text is untested.</li>
+<li>The "injection" in step 5 is a scripted call (the DB planner replays the call in the message), not an LLM being injected.</li>
+<li>The strategy table is a small model with our own ground truth.</li></ul></div>
+<div class="card"><h3><span class="tag t-no">not done</span></h3><ul>
+<li>No LLM run at all in case 2 (no Lumen calls).</li>
+<li>One principal; two DB instances / shared registry; in-flight race when a hold opens; Cartesian-product semantics of ops × projects.</li>
+<li>No latency or trial counts; one deterministic run.</li></ul></div></div>
+<p class="small sub">Files: <span class="mono">multi_task/DESIGN.md</span> · <span class="mono">prototype/{database_agent_mt.py, policy_mt.py, run_multitask_demo.py, strategies.py}</span> · results in <span class="mono">multi_task/results/</span>.</p>
+</main></body></html>

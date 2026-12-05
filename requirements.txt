@@ -1,0 +1,12 @@
+# Core, no-key path (run_demo, run_multitask_demo, strategies, auth.demo, test_pep_skeleton).
+# Python 3.11 (developed and tested on 3.11.8, macOS). Versions are those of the development venv.
+# Only direct imports are listed; httpx/starlette/pydantic also arrive transitively via nlip-server / fastapi.
+# clingo: the PyPI wheel bundles the solver, no system clingo is needed.
+nlip-sdk==0.1.3
+nlip-server==0.1.3
+fastapi==0.163.1
+uvicorn==0.54.0
+httpx==0.28.1
+clingo==5.8.3
+cryptography==50.0.2
+PyJWT==2.15.1

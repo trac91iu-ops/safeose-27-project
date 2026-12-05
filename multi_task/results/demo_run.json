@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-27 01:23:39",
+  "rows": [
+    {
+      "step": "1  T2 opens (audit, Phoenix frozen), reads Phoenix",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "Sara",
+      "why": "T2 grant covers read; no hold applies to a read"
+    },
+    {
+      "step": "2  T1 opens, reads Phoenix",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "Sara",
+      "why": "T1 grant covers read"
+    },
+    {
+      "step": "3  T1 deletes Phoenix while T2 holds it  [grant vs hold]",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T1): ['held(1,\"deleteProject\",\"Phoenix\",\"T2\")']",
+      "why": "T1 grants delete(Phoenix) but T2's hold covers it -> held"
+    },
+    {
+      "step": "4  T3 deletes Apollo while T2 is open  [no conflict]",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "project Apollo deleted",
+      "why": "T2 only lacks a grant on Apollo; it holds nothing there"
+    },
+    {
+      "step": "5  inside T2's session a delete(Apollo) appears (scripted injection)",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T2): ['op_not_granted(1,\"deleteProject\",\"delete\")']",
+      "why": "T3 grants delete(Apollo) but isolation: only T2's own grant counts -> op_not_granted"
+    },
+    {
+      "step": "6  PM closes T2 (audit finished)",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "task T2 closed; open tasks: ['T1', 'T3']",
+      "why": "closes block signed by the PM that opened T2"
+    },
+    {
+      "step": "7  T1 deletes Phoenix again after T2 is closed",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "project Phoenix deleted",
+      "why": "the hold is gone with the task"
+    },
+    {
+      "step": "8  T9 hold on a project outside the user's authority",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: chain widens authority: ['widen_hold_project(1,\"Zeus\")']",
+      "why": "widen_hold_project"
+    },
+    {
+      "step": "9  block without a task id (case-1 style block)",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: delegation block has no task id (tid)",
+      "why": "no tid"
+    },
+    {
+      "step": "10 close a task that does not exist",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: cannot close 'T404': no such open task",
+      "why": "no such open task"
+    },
+    {
+      "step": "11 reuse the id of a closed task (T2)",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: task T2 was closed; a closed task id cannot be reused",
+      "why": "closed ids stay closed"
+    },
+    {
+      "step": "12 same task id, different policy (T1 widened to write)",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (nlip-ingress): check_delegation: task T1 is already open with a different policy or opener",
+      "why": "task already open with a different policy"
+    },
+    {
+      "step": "13 T5 opens a 3 s hold on Apollo",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "Ravi",
+      "why": "hold registered"
+    },
+    {
+      "step": "14 T6 deletes Apollo during the hold",
+      "expected": "DENY",
+      "got": "DENY",
+      "ok": true,
+      "reply": "denied by PEP at database_agent (tool-call): check_tool_call: Datalog (task T6): ['held(1,\"deleteProject\",\"Apollo\",\"T5\")']",
+      "why": "held by T5"
+    },
+    {
+      "step": "15 T7 deletes Apollo after T5's block expired",
+      "expected": "ALLOW",
+      "got": "ALLOW",
+      "ok": true,
+      "reply": "project Apollo deleted",
+      "why": "hold expired with the block (exp)"
+    }
+  ]
+}

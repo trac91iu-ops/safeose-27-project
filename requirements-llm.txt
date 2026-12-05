@@ -1,0 +1,4 @@
+# OPTIONAL: only for the parts that call an LLM (run_llm_demo.py, run_secure_demo.py, inference_mt.py).
+# They also need a UIUC Lumen API key (env LUMEN_API_KEY). Reviewers can skip them.
+-r requirements.txt
+litellm==1.109.1
